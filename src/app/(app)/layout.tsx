@@ -1,17 +1,16 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUserContext } from "@/lib/auth/current-user";
-import { SidebarNav } from "@/components/app-shell/sidebar-nav";
+import { SidebarNav, AdminSidebarNav } from "@/components/app-shell/sidebar-nav";
 import { UserMenu } from "@/components/app-shell/user-menu";
-import { NAV_ITEMS, ADMIN_NAV_ITEMS } from "@/components/app-shell/nav-config";
+import { ADMIN_NAV_ITEMS } from "@/components/app-shell/nav-config";
 import { UTILITY_TYPE_LABELS } from "@/lib/domain/labels";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getCurrentUserContext();
   if (!ctx) redirect("/org-setup");
 
-  const items = NAV_ITEMS.filter((i) => i.roles.includes(ctx.role));
-  const adminItems = ADMIN_NAV_ITEMS.filter((i) => i.roles.includes(ctx.role));
+  const hasAdminItems = ADMIN_NAV_ITEMS.some((i) => i.roles.includes(ctx.role));
 
   return (
     <div className="flex min-h-full">
@@ -25,11 +24,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="truncate text-sm font-semibold text-foreground">{ctx.organisation.name}</p>
             <p className="text-xs text-muted-foreground">{UTILITY_TYPE_LABELS[ctx.organisation.utility_type]}</p>
           </div>
-          <SidebarNav items={items} />
-          {adminItems.length > 0 && (
+          <SidebarNav role={ctx.role} />
+          {hasAdminItems && (
             <>
               <p className="px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Administration</p>
-              <SidebarNav items={adminItems} />
+              <AdminSidebarNav role={ctx.role} />
             </>
           )}
         </div>
